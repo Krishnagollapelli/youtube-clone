@@ -1,0 +1,21 @@
+.trending-page { padding: 0 24px 40px; }
+
+.trending-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0 16px;
+}
+
+.trending-hero h1 { font-size: 28px; font-weight: 700; }
+
+.trending-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+@media (max-width: 480px) { .trending-page { padding: 0 12px 40px; } }
