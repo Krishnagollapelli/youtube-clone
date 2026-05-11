@@ -1,140 +1,152 @@
-.header {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: var(--header-height);
-  background: var(--bg-primary);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
-  z-index: 100;
-  gap: 16px;
-  border-bottom: 1px solid transparent;
-}
+import React, { useState, useRef } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useApp } from '../context/AppContext';
+import './Header.css';
 
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-shrink: 0;
-}
+const Header = () => {
+  const navigate = useNavigate();
 
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  text-decoration: none;
-}
+  // Removed unused sidebarOpen
+  const { setSidebarOpen, searchQuery, setSearchQuery } = useApp();
 
-.logo-text {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  color: var(--text-primary);
-  margin-left: 2px;
-}
+  const [focused, setFocused] = useState(false);
+  const inputRef = useRef(null);
 
-.menu-btn {
-  color: var(--text-primary);
-}
+  const handleSearch = (e) => {
+    e.preventDefault();
 
-/* Search */
-.search-bar {
-  display: flex;
-  align-items: stretch;
-  max-width: 640px;
-  width: 100%;
-  flex: 1;
-}
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
 
-.search-input-wrap {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  border: 1px solid var(--border);
-  border-right: none;
-  border-radius: var(--radius-full) 0 0 var(--radius-full);
-  background: var(--bg-primary);
-  padding: 0 4px 0 16px;
-  transition: border-color var(--transition);
-}
+  return (
+    <header className="header">
+      <div className="header-left">
+        <button
+          className="icon-btn menu-btn"
+          onClick={() => setSidebarOpen((o) => !o)}
+          aria-label="Menu"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
+          </svg>
+        </button>
 
-.search-bar.focused .search-input-wrap {
-  border-color: var(--blue);
-  background: var(--bg-primary);
-}
+        <Link to="/" className="logo">
 
-.search-input-wrap input {
-  flex: 1;
-  background: none;
-  border: none;
-  outline: none;
-  color: var(--text-primary);
-  font-size: 16px;
-  padding: 6px 0;
-  min-width: 0;
-}
+          {/* FIXED SVG LOGO */}
+          <svg viewBox="0 0 90 20" width="90" height="20">
+            <rect width="28" height="20" rx="4" fill="#FF0000" />
+            <polygon points="11,5 20,10 11,15" fill="white" />
+            <text
+              x="35"
+              y="14"
+              fill="white"
+              fontSize="12"
+              fontFamily="Arial"
+            >
+              YouTube
+            </text>
+          </svg>
 
-.search-input-wrap input::placeholder { color: var(--text-muted); }
+          <span className="logo-text">YouTube</span>
+        </Link>
+      </div>
 
-.search-clear {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-  padding: 4px;
-  border-radius: 50%;
-  transition: color var(--transition);
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-.search-clear:hover { color: var(--text-primary); }
+      <form
+        className={`search-bar${focused ? ' focused' : ''}`}
+        onSubmit={handleSearch}
+      >
+        <div className="search-input-wrap">
+          <input
+            ref={inputRef}
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            placeholder="Search"
+            aria-label="Search YouTube"
+          />
 
-.search-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: 0 var(--radius-full) var(--radius-full) 0;
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: background var(--transition);
-}
-.search-btn:hover { background: var(--bg-hover); }
+          {searchQuery && (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => {
+                setSearchQuery('');
+                inputRef.current?.focus();
+              }}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="currentColor"
+              >
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+              </svg>
+            </button>
+          )}
+        </div>
 
-.mic-btn {
-  margin-left: 8px;
-  flex-shrink: 0;
-}
+        <button type="submit" className="search-btn" aria-label="Search">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="currentColor"
+          >
+            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+          </svg>
+        </button>
 
-/* Right */
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
+        <button
+          type="button"
+          className="mic-btn icon-btn"
+          aria-label="Search with voice"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="currentColor"
+          >
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+          </svg>
+        </button>
+      </form>
 
-.avatar-btn { display: flex; align-items: center; }
+      <div className="header-right">
+        <button className="icon-btn" aria-label="Upload">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="currentColor"
+          >
+            <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zM14 13h-3v3H9v-3H6v-2h3V8h2v3h3v2z" />
+          </svg>
+        </button>
 
-.avatar {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ff0000, #ff6b6b);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: white;
-  cursor: pointer;
-}
+        <button className="icon-btn" aria-label="Notifications">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="currentColor"
+          >
+            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+          </svg>
+        </button>
 
-@media (max-width: 640px) {
-  .mic-btn { display: none; }
-  .logo-text { display: none; }
-  .header-right .icon-btn:not(:last-child) { display: none; }
-}
+        <Link to="/liked" className="avatar-btn" title="Your videos">
+          <div className="avatar">YT</div>
+        </Link>
+      </div>
+    </header>
+  );
+};
+
+export default Header;
